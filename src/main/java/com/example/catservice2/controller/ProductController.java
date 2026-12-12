@@ -1,7 +1,9 @@
 package com.example.catservice2.controller;
 
 import com.example.catservice2.DTO.CreateProductRequest;
+import com.example.catservice2.model.Category;
 import com.example.catservice2.model.Product;
+import com.example.catservice2.repository.CategoryRepository;
 import com.example.catservice2.service.ProductService;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
@@ -13,9 +15,11 @@ import java.util.List;
 @RequestMapping("/products")
 public class ProductController {
     private final ProductService service;
+    private final CategoryRepository categoryRepository;
 
-    public ProductController(ProductService service) {
+    public ProductController(ProductService service,  CategoryRepository categoryRepository) {
         this.service = service;
+        this.categoryRepository = categoryRepository;
     }
 
     @GetMapping
@@ -44,5 +48,9 @@ public class ProductController {
             @RequestParam("name") String categoryName) {
 
         return service.getByCategoryName(categoryName);
+    }
+    @GetMapping
+    public List<Category> getAllCategories() {
+        return categoryRepository.findAll();
     }
 }

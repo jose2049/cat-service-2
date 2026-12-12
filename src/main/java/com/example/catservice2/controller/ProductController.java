@@ -30,7 +30,7 @@ public class ProductController {
     }
 
     @GetMapping("/{id}")
-    public Product getById(@RequestParam Long id) {
+    public Product getById(@PathVariable Long id) {
         return service.getById(id);
     }
 

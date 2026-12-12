@@ -49,7 +49,7 @@ public class ProductController {
 
         return service.getByCategoryName(categoryName);
     }
-    @GetMapping
+    @GetMapping("/categories")
     public List<Category> getAllCategories() {
         return categoryRepository.findAll();
     }

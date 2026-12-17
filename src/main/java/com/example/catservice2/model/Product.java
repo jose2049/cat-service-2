@@ -19,6 +19,7 @@ public class Product {
     private String name;
     private BigDecimal price;
 
+    //Linking each product to a category
     @ManyToOne
     @JoinColumn(name="category_id")
     private Category category;

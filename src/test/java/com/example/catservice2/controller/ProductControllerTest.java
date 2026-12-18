@@ -69,7 +69,7 @@ class ProductControllerTest {
         mockMvc.perform(get("/products/by-category").param("name", "Computers"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].name").value("Laptop"))
-                .andExpect(jsonPath("$[0].name").value("Computers"));
+                .andExpect(jsonPath("$[0].category.name").value("Computers"));
 
         verify(productService).getByCategoryName("Computers");
     }

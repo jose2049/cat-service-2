@@ -12,8 +12,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import java.math.BigDecimal;
 import java.util.List;
 
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -41,5 +40,12 @@ class ProductControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].name").value("Laptop"));
         verify(productService).getByMinimumPrice(price);
+    }
+    //Missing price parameter
+    @Test
+    void missingPriceReturnsBadRequest() throws Exception {
+        mockMvc.perform(get("/products/min-price"))
+                .andExpect(status().isBadRequest());
+        verifyNoInteractions(productService);
     }
 }

@@ -1,5 +1,7 @@
 package com.example.catservice2.controller;
 
+import com.example.catservice2.DTO.CreateProductRequest;
+import com.example.catservice2.model.Category;
 import com.example.catservice2.model.Product;
 import com.example.catservice2.repository.CategoryRepository;
 import com.example.catservice2.service.ProductService;
@@ -47,5 +49,25 @@ class ProductControllerTest {
         mockMvc.perform(get("/products/min-price"))
                 .andExpect(status().isBadRequest());
         verifyNoInteractions(productService);
+    }
+    //find product by category
+    @Test
+    void returnsProductsByCategoryId() throws Exception {
+        Product product = new Product();
+        product.setName("Laptop");
+        product.setCategory(new Category(1L, "Computers"));
+
+        //Stubbing product service to get a list of products
+        //when identifies the method being called
+        //theReturn defines what the mock should return
+        when(productService.getByCategoryName("Computers"))
+                .thenReturn(List.of(product));
+
+        mockMvc.perform(get("/products/by-category").param("name", "Computers"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].name").value("Laptop"))
+                .andExpect(jsonPath("$[0].name").value("Computers"));
+
+        verify(productService).getByCategoryName("Computers");
     }
 }

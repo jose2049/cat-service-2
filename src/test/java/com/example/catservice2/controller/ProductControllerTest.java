@@ -1,0 +1,45 @@
+package com.example.catservice2.controller;
+
+import com.example.catservice2.model.Product;
+import com.example.catservice2.repository.CategoryRepository;
+import com.example.catservice2.service.ProductService;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.web.servlet.MockMvc;
+
+import java.math.BigDecimal;
+import java.util.List;
+
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+
+
+@WebMvcTest(ProductController.class)
+class ProductControllerTest {
+    @Autowired
+    private MockMvc mockMvc;
+    @MockitoBean // use @MockBean on Spring Boot 3.0–3.3
+    private ProductService productService;
+    @MockitoBean
+    private CategoryRepository categoryRepository;
+
+    @Test
+    void returnsProductsAsJson() throws Exception {
+        BigDecimal price = new BigDecimal("100");
+        Product laptop = new Product();
+        laptop.setName("Laptop");
+        laptop.setPrice(new BigDecimal("799.99"));
+        when(productService.getByMinimumPrice(price))
+                .thenReturn(List.of(laptop));
+
+        mockMvc.perform(get("/products/min-price").param("price", "100"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].name").value("Laptop"));
+        verify(productService).getByMinimumPrice(price);
+    }
+}

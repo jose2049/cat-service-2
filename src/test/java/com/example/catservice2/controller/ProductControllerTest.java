@@ -8,8 +8,10 @@ import com.example.catservice2.service.ProductService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -18,6 +20,7 @@ import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 
 
 @WebMvcTest(ProductController.class)
@@ -69,5 +72,24 @@ class ProductControllerTest {
                 .andExpect(jsonPath("$[0].name").value("Computers"));
 
         verify(productService).getByCategoryName("Computers");
+    }
+    //Test to mock 'create a product'
+    @Test
+    void CreateProductReturnsCreated() throws Exception {
+        Product keyboard = new Product();
+        keyboard.setName("Keyboard");
+        keyboard.setPrice(new BigDecimal("79.99"));
+        keyboard.setCategory(new Category(2L, "Accessories"));
+        when(productService.create(any(CreateProductRequest.class)))
+                .thenReturn(keyboard);
+        mockMvc.perform(post("/products")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(""" 
+                            {"name":"Keyboard", "price":79.99, "categoryId":2} 
+                            """))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.name").value("Keyboard"))
+                .andExpect(jsonPath("$.category.name").value("Accessories"));
+        verify(productService).create(any(CreateProductRequest.class));
     }
 }
